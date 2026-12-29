@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tercih Rehberi | KPSS 2026/3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="index.html" aria-label="Tercih Rehberi ana sayfa">
+        <span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5 12 3l8 2.5v12L12 21l-8-3.5z"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span>
+        Tercih Rehberi
+      </a>
+      <div class="top-actions">
+        <span class="edition"><span class="dot"></span> KPSS 2026 / 3</span>
+        <button id="open-list" class="list-open" type="button">Tercih listem <span id="list-count">0</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="browse-page">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyeline"></span> ATAMA TABLOSU · LİSANS</div>
+      <h1>Tercih pozisyonlarını keşfet</h1>
+      <p>Tablo 3’teki sözleşmeli personel pozisyonlarını il, unvan ve kurum bilgilerine göre inceleyin.</p>
+    </section>
+    <div class="workspace">
+      <aside class="filters" aria-label="Filtreler">
+        <div class="filter-heading">
+          <span class="filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M6 12h12M9 18h6"/></svg></span>
+          <h2>Filtreler</h2>
+        </div>
+        <form id="filters">
+          <label for="il">İl adı</label>
+          <select id="il" name="il"><option value="">Tüm iller</option></select>
+          <label for="unvan">Pozisyon unvanı</label>
+          <select id="unvan" name="unvan"><option value="">Tüm unvanlar</option></select>
+          <label for="teskilat">Teşkilat</label>
+          <select id="teskilat" name="teskilat"><option value="">Tümü</option></select>
+          <label for="kurum">Kurum adı</label>
+          <input id="kurum" name="kurum" placeholder="Kurum adı yazın" list="kurum-list" autocomplete="off">
+          <datalist id="kurum-list"></datalist>
+          <details>
+            <summary>Diğer filtreler <span>⌄</span></summary>
+            <label for="osym">ÖSYM kodu</label>
+            <input id="osym" name="osym" placeholder="Örn. 303010101" inputmode="numeric">
+            <label for="sb">SB kodu</label>
+            <input id="sb" name="sb" placeholder="SB kodu" inputmode="numeric">
+            <label for="nitelik1">1. nitelik kodu</label>
+            <input id="nitelik1" name="nitelik1" placeholder="Nitelik kodu" inputmode="numeric">
+            <label for="nitelik2">2. nitelik kodu</label>
+            <input id="nitelik2" name="nitelik2" placeholder="Nitelik kodu" inputmode="numeric">
+            <label for="sayi">Pozisyon sayısı (en az)</label>
+            <input id="sayi" name="sayi" type="number" min="1" placeholder="Sayı">
+            <label for="aciklama">Açıklama</label>
+            <input id="aciklama" name="aciklama" placeholder="Açıklamada ara">
+          </details>
+          <button type="reset" class="reset">Filtreleri temizle</button>
+        </form>
+      </aside>
+      <section class="results" aria-label="Pozisyon listesi">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+          <input id="search" type="search" placeholder="Kurum, unvan, il veya kod ara…" aria-label="Tüm pozisyonlarda ara">
+          <kbd>/</kbd>
+        </div>
+        <div class="result-head">
+          <div><h2>Pozisyon listesi</h2><p id="count" aria-live="polite"></p></div>
+          <select id="sort" aria-label="Sıralama">
+            <option value="default">PDF sırası</option>
+            <option value="il">İle göre A–Z</option>
+            <option value="unvan">Unvana göre A–Z</option>
+            <option value="sayi">Pozisyon sayısı ↓</option>
+          </select>
+        </div>
+        <div class="view-switch" aria-label="Görünüm seçimi">
+          <button id="card-view" type="button" aria-pressed="true">Kartlar</button>
+          <button id="table-view" type="button" aria-pressed="false">Tablo</button>
+        </div>
+        <div id="cards" class="cards"></div>
+        <div id="empty" class="empty" hidden>Bu filtrelerle eşleşen pozisyon bulunamadı.</div>
+        <nav class="pagination" aria-label="Sonuç sayfaları">
+          <button id="prev">← Önceki</button><span id="page-label"></span><button id="next">Sonraki →</button>
+        </nav>
+      </section>
+    </div>
+    <footer>Kaynak · KPSS 2026/3 Tablo 3 · Lisans mezunları</footer>
+  </main>
+  <dialog id="detail">
+    <div class="dialog-inner">
+      <button id="close" class="close" aria-label="Kapat">×</button>
+      <div id="detail-content"></div>
+    </div>
+  </dialog>
+  <main class="container" id="preference-page" hidden>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyeline"></span> KPSS 2026 / 3 · TERCİH DENEMESİ</div>
+      <h1>Tercih listem</h1>
+      <p>ÖSYM kodlarını öncelik sıranıza göre girin. En fazla 30 tercih oluşturabilirsiniz.</p>
+    </section>
+    <section class="editor-panel" aria-labelledby="editor-title">
+      <div class="editor-heading">
+        <div><h2 id="editor-title">Tercih giriş ekranı</h2><p id="list-storage-note" class="list-help">Listeniz bu tarayıcıda saklanır.</p></div>
+        <span class="editor-counter" id="editor-count">0 / 30</span>
+      </div>
+      <div class="editor-columns"><span>Sıra</span><span>ÖSYM kodu</span><span>Pozisyon bilgisi</span><span>İşlem</span></div>
+      <div id="editor-rows"></div>
+      <p id="editor-message" role="status" class="editor-message"></p>
+      <div class="editor-actions">
+        <button id="save-list" class="primary-btn" type="button">Listeyi kaydet</button>
+        <button id="export-list" class="outline-btn" type="button">Listeyi indir (.txt)</button>
+        <button id="clear-list" class="outline-btn" type="button">Listeyi temizle</button>
+        <button id="list-close" class="outline-btn" type="button">Pozisyonlara dön</button>
+      </div>
+      <p class="editor-note">Bu ekran kişisel bir tercih taslağıdır. ÖSYM’ye tercih göndermez. Nitelik ve başvuru koşullarını resmi kılavuzdan kontrol edin.</p>
+    </section>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
