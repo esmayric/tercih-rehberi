@@ -15,6 +15,8 @@
       </a>
       <div class="top-actions">
         <span class="edition"><span class="dot"></span> KPSS 2026 / 3</span>
+        <button id="open-history" class="header-link" type="button">Geçmiş puanlar</button>
+        <button id="open-favorites" class="header-link" type="button">Favoriler <span id="favorite-count">0</span></button>
         <button id="open-list" class="list-open" type="button">Tercih listem <span id="list-count">0</span></button>
       </div>
     </div>
@@ -87,6 +89,70 @@
     </div>
     <footer>Kaynak · KPSS 2026/3 Tablo 3 · Lisans mezunları</footer>
   </main>
+  <main class="container" id="history-page" hidden>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyeline"></span> KPSS · EBE · GEÇMİŞ ATAMALAR</div>
+      <h1>Geçmiş atama puanları</h1>
+      <p>2022–2025 ebe yerleştirmelerini kurum, il ve dönem bazında karşılaştırın.</p>
+    </section>
+    <section class="editor-panel history-panel">
+      <div class="history-filters">
+        <div><label for="history-search">Kurum / ilçe ara</label><input id="history-search" type="search" placeholder="Örn. Arnavutköy"></div>
+        <div><label for="history-city">İl</label><select id="history-city"><option value="">Tüm iller</option></select></div>
+        <div><label for="history-period">Dönem</label><select id="history-period"><option value="">Tüm dönemler</option></select></div>
+        <div><label for="history-score">KPSS puanım</label><input id="history-score" inputmode="decimal" placeholder="Örn. 78,50" aria-describedby="score-help"></div>
+        <div><label for="history-sort">Sıralama</label><select id="history-sort">
+          <option value="period">Dönem (yeni önce)</option><option value="low">Taban puan (düşük önce)</option>
+          <option value="high">Taban puan (yüksek önce)</option>
+          <option value="ceiling-low">Tavan puan (düşük önce)</option>
+          <option value="ceiling-high">Tavan puan (yüksek önce)</option>
+          <option value="quota">Kontenjan (yüksek önce)</option>
+        </select></div>
+      </div>
+      <p id="score-help" class="list-help">Puan girerseniz geçmiş taban puanı puanınıza eşit veya düşük kayıtlar gösterilir. Bu, gelecekte yerleşme garantisi vermez.</p>
+      <p id="score-error" class="editor-message" role="status"></p>
+      <div class="result-head"><div><h2>Atama sonuçları</h2><p id="history-count" aria-live="polite"></p></div>
+        <button id="history-reset" class="outline-btn" type="button">Filtreleri temizle</button></div>
+      <div class="table-scroll">
+        <table class="history-table">
+          <thead><tr><th>Kurum</th><th>İl</th><th>Kontenjan</th>
+            <th id="floor-header" scope="col" aria-sort="none"><button id="sort-floor" class="column-sort" type="button">Taban puan <span aria-hidden="true">↕</span></button></th>
+            <th id="ceiling-header" scope="col" aria-sort="none"><button id="sort-ceiling" class="column-sort" type="button">Tavan puan <span aria-hidden="true">↕</span></button></th>
+            <th>Dönem bilgisi</th><th>İşlem</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <p id="history-empty" class="empty" hidden>Filtrelerle eşleşen sonuç bulunamadı.</p>
+      <nav class="pagination" aria-label="Geçmiş puan sayfaları">
+        <button id="history-prev" type="button">← Önceki</button><span id="history-page-label"></span><button id="history-next" type="button">Sonraki →</button>
+      </nav>
+      <p class="editor-note">Kaynak · Paylaşılan Atama Rehberi ebe puan PDF’leri. Taban ve tavan puanlar ilgili dönemde yerleşen adayların puan aralığını gösterir.</p>
+      <button id="history-back" class="outline-btn" type="button">Pozisyonlara dön</button>
+    </section>
+  </main>
+  <main class="container" id="favorites-page" hidden>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyeline"></span> KİŞİSEL LİSTE</div>
+      <h1>Favorilerim</h1>
+      <p>Beğendiğiniz pozisyonları ve geçmiş atama kayıtlarını burada saklayın.</p>
+    </section>
+    <section class="editor-panel">
+      <h2>Güncel pozisyonlar</h2>
+      <div id="favorite-current" class="favorite-items"></div>
+      <h2>Geçmiş ebe kayıtları</h2>
+      <div id="favorite-history" class="favorite-items"></div>
+      <p class="list-help" id="favorite-note">Favoriler bu tarayıcıda saklanır.</p>
+      <button id="favorites-back" class="outline-btn" type="button">Pozisyonlara dön</button>
+    </section>
+  </main>
+  <dialog id="chart-dialog" aria-labelledby="chart-title">
+    <div class="dialog-inner">
+      <button id="chart-close" class="close" aria-label="Grafiği kapat">×</button>
+      <div class="eyebrow">GEÇMİŞ PUAN KARŞILAŞTIRMASI</div>
+      <h2 id="chart-title"></h2>
+      <div id="chart-content"></div>
+    </div>
+  </dialog>
   <dialog id="detail">
     <div class="dialog-inner">
       <button id="close" class="close" aria-label="Kapat">×</button>
@@ -117,6 +183,9 @@
     </section>
   </main>
   <script src="data.js"></script>
+  <script src="history.js"></script>
   <script src="app.js"></script>
+  <script src="history-view.js"></script>
+  <script src="extras.js"></script>
 </body>
 </html>

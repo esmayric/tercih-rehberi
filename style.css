@@ -99,6 +99,9 @@ tbody tr:nth-child(even){background:#f8fbfb}
 .editor-info strong{color:var(--ink)}
 .editor-info.invalid,.editor-message{color:#a43727}
 .editor-row .preference-controls{margin:0;flex-wrap:nowrap}
+.editor-columns,.editor-row{grid-template-columns:64px 155px minmax(0,1fr) 136px}
+.delete-btn{border:1px solid #e2b8af;border-radius:7px;background:#fff5f2;color:#9e382b;padding:6px 9px;font-size:13px;font-weight:650;min-height:32px}
+.delete-btn:hover:not(:disabled){background:#fce1da}
 .editor-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
 .primary-btn,.outline-btn{border-radius:8px;padding:10px 14px;font-weight:650;font-size:14px}
 .primary-btn{border:1px solid var(--accent);background:var(--accent);color:white}
@@ -123,3 +126,35 @@ dd{margin:0;overflow-wrap:anywhere;font-weight:600;font-size:14px}
 @media(max-width:760px){.top-inner,.container{padding-left:16px;padding-right:16px}.intro{padding:25px 0 20px}.workspace{grid-template-columns:1fr;gap:14px}.filters{position:static}.results{padding:14px}.card{padding:13px}.result-head{align-items:flex-start}.brand{font-size:18px}.edition{font-size:11px}h1{letter-spacing:-1.3px}}
 @media(max-width:390px){.card{grid-template-columns:1fr}.quota{flex-direction:row;align-items:center}.number{text-align:left}.result-head{flex-wrap:wrap}.result-head select{max-width:100%}}
 @media(max-width:580px){.top-actions .edition{display:none}.list-open{font-size:12px;padding:7px 8px}.top-inner{gap:8px}.brand{gap:7px}.brand-icon{width:32px;height:32px}}
+.header-link{border:1px solid #52707a;border-radius:9px;background:transparent;color:#e1eff0;padding:8px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.history-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:12px}
+.history-filters label{margin-top:0}
+.history-table td:last-child{min-width:110px;white-space:nowrap}
+.history-table td:nth-child(3){min-width:90px}
+.history-table td:first-child{min-width:230px}
+.history-sub{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.score-cell{font-weight:700;color:var(--accent)}
+.column-sort{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:3px 0;white-space:nowrap}
+.column-sort:hover,[aria-sort="ascending"] .column-sort,[aria-sort="descending"] .column-sort{color:var(--accent)}
+.history-panel .editor-note{margin-bottom:12px}
+@media(max-width:760px){.history-filters{grid-template-columns:1fr 1fr}.top-actions{gap:6px}}
+@media(max-width:480px){.top-inner{height:auto;min-height:66px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.history-filters{grid-template-columns:1fr}.header-link{font-size:12px;padding:7px}}
+.favorite-btn{border:1px solid #d8c898;background:#fffaf0;color:#725715;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:650;white-space:nowrap}
+.favorite-btn.selected{background:#f4dfaa;border-color:#c7a958;color:#5d4204}
+#favorite-count{font-weight:750}
+.favorite-items{display:grid;gap:10px;margin:12px 0 24px}
+.favorite-history-card{border:1px solid var(--line);border-radius:10px;padding:14px}
+.favorite-history-card .detail-btn{margin-left:0}
+.history-filters{grid-template-columns:2fr 1fr 1fr 1fr 1.5fr}
+.history-actions{white-space:nowrap}
+.history-actions .detail-btn{margin-left:8px}
+.history-table td:last-child{min-width:155px}
+.score-chart{display:block;width:100%;height:auto;margin:12px 0}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:650;margin:8px 0 14px}
+.legend-low{color:#087c78}.legend-high{color:#5068ae}
+.chart-table th,.chart-table td{min-width:0;padding:7px 9px}
+#chart-dialog{max-height:90vh;overflow:auto}
+@media(max-width:900px){.history-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.top-inner{gap:10px}.top-actions .edition{display:none}}
+@media(max-width:650px){.history-filters{grid-template-columns:1fr 1fr}.top-inner{height:auto;min-height:66px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.top-actions{flex-wrap:wrap}}
+@media(max-width:420px){.history-filters{grid-template-columns:1fr}}
+@media(max-width:650px){.editor-row{grid-template-columns:28px minmax(0,1fr) 116px}.editor-row .preference-controls{gap:4px}.editor-row .delete-btn{padding:5px 7px}}
