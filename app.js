@@ -29,36 +29,94 @@ const element = (tag, className, text) => {
 };
 const storageKey = "tercih-rehberi-2026-3-list";
 const recordByCode = new Map(RECORDS.map(record => [record.osym, record]));
+const favoriteKey = "tercih-rehberi-favorites-v1";
+const historyIds = new Map(HISTORY.map(r => [r, "h:" + encodeURIComponent(JSON.stringify(
+  [r.donem, r.il, r.ilce, r.kurum, r.ekKurum, r.taban, r.tavan, r.kontenjan]))]));
+const favoriteRecords = new Map([
+  ...RECORDS.map(record => ["c:" + record.osym, record]),
+  ...HISTORY.map(record => [historyIds.get(record), record])
+]);
+let favorites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
+  if (Array.isArray(saved)) favorites = new Set(saved.filter(key => favoriteRecords.has(key)));
+} catch (_) {}
+function updateFavoriteCount() {
+  byId("favorite-count").textContent = String(favorites.size);
+}
+function toggleFavorite(key) {
+  if (!favoriteRecords.has(key)) return;
+  if (favorites.has(key)) favorites.delete(key);
+  else favorites.add(key);
+  try { localStorage.setItem(favoriteKey, JSON.stringify([...favorites])); }
+  catch (_) { byId("favorite-note").textContent = "Tarayıcı depolaması kullanılamıyor. Favoriler bu oturumda kalır."; }
+  updateFavoriteCount();
+  render();
+  if (!byId("history-page").hidden) renderHistory();
+  if (!byId("favorites-page").hidden) renderFavorites();
+}
+function favoriteButton(key) {
+  const selected = favorites.has(key);
+  const button = element("button", selected ? "favorite-btn selected" : "favorite-btn",
+    selected ? "★ Favoride" : "☆ Favoriye ekle");
+  button.type = "button";
+  button.setAttribute("aria-pressed", String(selected));
+  button.addEventListener("click", () => toggleFavorite(key));
+  return button;
+}
 let preferences = [];
 const maxPreferences = 30;
 let draft = [];
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (Array.isArray(saved)) preferences = [...new Set(saved.filter(code => recordByCode.has(code)))].slice(0, 30);
+  if (Array.isArray(saved)) {
+    const seen = new Set();
+    preferences = trimSlots(saved.slice(0, maxPreferences).map(code => {
+      if (!recordByCode.has(code) || seen.has(code)) return "";
+      seen.add(code);
+      return code;
+    }));
+  }
 } catch (_) { /* Storage may be unavailable in private browsing. */ }
+function trimSlots(slots) {
+  const result = slots.slice();
+  while (result.length && !result[result.length - 1]) result.pop();
+  return result;
+}
+function draftChanged() {
+  return JSON.stringify(trimSlots(draft)) !== JSON.stringify(trimSlots(preferences));
+}
+function preferenceCount() { return preferences.filter(Boolean).length; }
 function savePreferences() {
   let stored = true;
   try { localStorage.setItem(storageKey, JSON.stringify(preferences)); }
   catch (_) { stored = false; }
-  byId("list-count").textContent = String(preferences.length);
+  byId("list-count").textContent = String(preferenceCount());
   byId("list-storage-note").textContent = stored
     ? "Listeniz bu tarayıcıda saklanır."
     : "Tarayıcı depolaması kullanılamıyor. Liste yalnızca bu oturumda kalır.";
 }
 function togglePreference(code) {
   if (!recordByCode.has(code)) return;
-  if (preferences.includes(code)) preferences = preferences.filter(item => item !== code);
-  else if (preferences.length < maxPreferences) preferences.push(code);
-  else return;
+  const existing = preferences.indexOf(code);
+  if (existing >= 0) preferences[existing] = "";
+  else {
+    const free = preferences.indexOf("");
+    if (free >= 0) preferences[free] = code;
+    else if (preferences.length < maxPreferences) preferences.push(code);
+    else return;
+  }
+  preferences = trimSlots(preferences);
   savePreferences();
   render();
+  if (!byId("favorites-page").hidden) renderFavorites();
 }
 function preferenceButton(record) {
   const selected = preferences.includes(record.osym);
   const button = element("button", selected ? "pref-btn selected" : "pref-btn",
     selected ? "✓ Listede" : "+ Tercihe ekle");
   button.type = "button";
-  button.disabled = !selected && preferences.length >= maxPreferences;
+  button.disabled = !selected && preferenceCount() >= maxPreferences;
   button.setAttribute("aria-pressed", String(selected));
   button.addEventListener("click", () => togglePreference(record.osym));
   return button;
@@ -88,6 +146,7 @@ function updateEditorInfo() {
     else if (r) info.append(element("strong", "", r.unvan),
       element("span", "", r.kurum + " · " + r.il));
     else info.textContent = "—";
+    byId("delete-row-" + index).disabled = !code;
   });
   byId("editor-count").textContent = draft.filter(Boolean).length + " / " + maxPreferences;
   byId("editor-message").textContent = errors.size ? "Hatalı veya tekrarlanan kodları düzeltin." : "";
@@ -126,15 +185,29 @@ function renderEditor() {
       });
       controls.append(move);
     }
+    const remove = element("button", "delete-btn", "Sil");
+    remove.id = "delete-row-" + index;
+    remove.type = "button";
+    remove.setAttribute("aria-label", (index + 1) + ". tercihi sil");
+    remove.addEventListener("click", () => deleteDraftRow(index));
+    controls.append(remove);
     row.append(input, info, controls);
     rows.append(row);
   });
   updateEditorInfo();
 }
+function deleteDraftRow(index) {
+  if (index < 0 || index >= maxPreferences || !draft[index]) return;
+  draft[index] = "";
+  renderEditor();
+  byId("editor-message").textContent = "Tercih satırı boşaltıldı. Değişikliği saklamak için listeyi kaydedin.";
+}
 function openEditor() {
   if (!byId("preference-page").hidden) return;
   loadDraft();
   byId("browse-page").hidden = true;
+  byId("history-page").hidden = true;
+  byId("favorites-page").hidden = true;
   byId("preference-page").hidden = false;
   renderEditor();
   window.scrollTo(0, 0);
@@ -144,7 +217,7 @@ function saveDraft() {
     updateEditorInfo();
     return false;
   }
-  preferences = draft.filter(Boolean);
+  preferences = trimSlots(draft);
   savePreferences();
   loadDraft();
   renderEditor();
@@ -186,6 +259,13 @@ function makeCard(record) {
   button.type = "button";
   button.addEventListener("click", () => showDetail(record));
   side.append(number, preferenceButton(record), button);
+  side.append(favoriteButton("c:" + record.osym));
+  if (record.unvan === "EBE") {
+    const history = element("button", "detail-btn", "İldeki geçmiş puanlar");
+    history.type = "button";
+    history.addEventListener("click", () => openHistory(record.il));
+    side.append(history);
+  }
   card.append(body, side);
   return card;
 }
@@ -218,7 +298,7 @@ function makeTable(records) {
       row.append(cell);
     }
     const preference = element("td");
-    preference.append(preferenceButton(record));
+    preference.append(preferenceButton(record), favoriteButton("c:" + record.osym));
     row.append(preference);
     body.append(row);
   }
@@ -285,7 +365,7 @@ byId("detail").addEventListener("click", event => {
 });
 byId("open-list").addEventListener("click", openEditor);
 byId("list-close").addEventListener("click", () => {
-  if (draft.filter(Boolean).join(",") !== preferences.join(",") &&
+  if (draftChanged() &&
       !confirm("Kaydedilmemiş değişiklikler silinsin mi?")) return;
   byId("preference-page").hidden = true;
   byId("browse-page").hidden = false;
@@ -302,6 +382,7 @@ byId("export-list").addEventListener("click", () => {
   if (!draft.some(Boolean) || !saveDraft()) return;
   const lines = ["KPSS 2026/3 - Tercih Listem", ""];
   preferences.forEach((code, index) => {
+    if (!code) return;
     const r = recordByCode.get(code);
     lines.push((index + 1) + ". " + r.unvan, "ÖSYM: " + code + " | SB: " + r.sb,
       r.kurum, r.il + " | " + r.teskilat, "");
@@ -316,11 +397,12 @@ byId("export-list").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "/" && !byId("detail").open && byId("preference-page").hidden &&
+  if (event.key === "/" && !byId("detail").open && !byId("chart-dialog").open && !byId("browse-page").hidden &&
       !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     event.preventDefault();
     byId("search").focus();
   }
 });
 savePreferences();
+updateFavoriteCount();
 render();
